@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DarkzHub | Scripts And UiBuilder</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --accent: #ff4747; --bg: #030305; --sidebar: #08080c;
+            --card: #0c0c12; --border: #1a1a24; --text: #ffffff; --subtext: #8e8e9c;
+        }
+
+        * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; transition: 0.2s; }
+        body { margin: 0; background: var(--bg); color: var(--text); display: flex; height: 100vh; overflow: hidden; }
+
+        /* Sidebar Navigation */
+        .sidebar { width: 300px; background: var(--sidebar); border-right: 1px solid var(--border); display: flex; flex-direction: column; z-index: 100; }
+        .side-header { padding: 30px; border-bottom: 1px solid var(--border); }
+        .logo-text { font-size: 24px; font-weight: 800; letter-spacing: -1px; }
+        .logo-text span { color: var(--accent); }
+        
+        .nav-items { padding: 20px; flex: 1; }
+        .nav-btn { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 12px; cursor: pointer; color: var(--subtext); margin-bottom: 5px; font-weight: 600; }
+        .nav-btn:hover { background: #11111a; color: #fff; }
+        .nav-btn.active { background: var(--accent); color: white; }
+
+        /* Main Screen */
+        .main { flex: 1; overflow-y: auto; background: radial-gradient(circle at top right, #1a1010, transparent); }
+        .screen { display: none; padding: 40px; }
+        .screen.active { display: block; }
+
+        /* Dashboard & Grid */
+        .dash-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+        .glass-card { background: var(--card); border: 1px solid var(--border); padding: 25px; border-radius: 20px; }
+        .script-btn { background: #16161e; border: 1px solid var(--border); color: white; padding: 15px; border-radius: 12px; cursor: pointer; display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 10px; font-weight: 700; }
+        .script-btn:hover { border-color: var(--accent); transform: scale(1.02); }
+
+        /* Builder Columns */
+        .builder-container { display: grid; grid-template-columns: 350px 1fr; gap: 25px; }
+        .tab-box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 15px; }
+        .el-item { background: #050508; border: 1px solid #1a1a24; padding: 12px; border-radius: 8px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+        .el-item:hover { border-color: var(--accent); }
+
+        /* Preview Window */
+        .mockup { width: 100%; height: 450px; background: #08080c; border: 1px solid var(--border); border-radius: 15px; display: flex; overflow: hidden; }
+        .mock-nav { width: 160px; background: #050508; border-right: 1px solid var(--border); padding: 20px; }
+        .mock-body { flex: 1; padding: 25px; }
+
+        /* Modals */
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.9); display: none; justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(8px); }
+        .modal-box { background: var(--card); border: 1px solid var(--border); padding: 30px; border-radius: 20px; width: 500px; max-height: 85vh; overflow-y: auto; }
+        
+        input, textarea, select { width: 100%; background: #050508; border: 1px solid var(--border); padding: 12px; color: #fff; border-radius: 8px; margin-top: 10px; outline: none; font-size: 14px; }
+        .save-btn { background: var(--accent); color: white; border: none; padding: 15px; border-radius: 10px; font-weight: 800; cursor: pointer; width: 100%; margin-top: 20px; }
+        
+        /* Grid for Element Buttons */
+        .el-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 10px; }
+        .add-el { background: #16161e; border: 1px solid #333; color: #fff; font-size: 10px; padding: 8px; border-radius: 5px; cursor: pointer; }
+        .add-el:hover { background: var(--accent); }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="side-header">
+            <div class="logo-text">Darkz<span>UiBuilder</span></div>
+        </div>
+        <div class="nav-items">
+            <div class="nav-btn active" onclick="showScreen('dashboard')"><i data-lucide="layout"></i> Dashboard</div>
+            <div class="nav-btn" onclick="showScreen('builder')"><i data-lucide="cpu"></i> UI Builder</div>
+            <div class="nav-btn" onclick="showScreen('generator')"><i data-lucide="terminal"></i> Loadstring Gen</div>
+            <div class="nav-btn" onclick="showScreen('intro')"><i data-lucide="zap"></i> Intro Settings</div>
+        </div>
+        <div style="padding: 20px;">
+            <button class="save-btn" style="margin:0" onclick="exportCode()">EXPORT FINAL LUA</button>
+        </div>
+    </div>
+
+    <div class="main">
+        <div id="screen-dashboard" class="screen active">
+            <h1>Quick Scripts</h1>
+            <div class="dash-grid">
+                <div class="glass-card">
+                    <h3>99nights</h3>
+                    <button class="script-btn" onclick="copy('loadstring(game:HttpGet(&quot;https://raw.githubusercontent.com/XXSCRIPTS/Darkz-99nights/refs/heads/main/noskidlilbrohaha.lua&quot;))()')">
+                        <i data-lucide="copy"></i> Copy 99nights Script
+                    </button>
+                </div>
+                <div class="glass-card">
+                    <h3>Forsaken</h3>
+                    <button class="script-btn" onclick="copy('loadstring(game:HttpGet(&quot;https://raw.githubusercontent.com/XXSCRIPTS/Darksaken/refs/heads/main/DarkzScriptsnoskid.lua&quot;))()')">
+                        <i data-lucide="copy"></i> Copy Forsaken Script
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="screen-builder" class="screen">
+            <div class="builder-container">
+                <div id="tab-list-area">
+                    <button class="save-btn" onclick="addTab()" style="margin-top:0">+ New Tab</button>
+                    <div id="tabs-container" style="margin-top:20px;"></div>
+                </div>
+                <div class="mockup">
+                    <div class="mock-nav" id="prev-nav"></div>
+                    <div class="mock-body" id="prev-body"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="screen-generator" class="screen">
+            <div class="glass-card" style="max-width:600px; margin:0 auto;">
+                <h2>Loadstring Generator</h2>
+                <input type="text" id="gen-url" placeholder="Paste RAW script URL here...">
+                <button class="save-btn" onclick="genLoadstring()">Generate & Copy</button>
+                <textarea id="gen-out" style="height:100px; display:none;" readonly></textarea>
+            </div>
+        </div>
+
+        <div id="screen-intro" class="screen">
+            <div class="glass-card" style="max-width:600px;">
+                <h2>Intro Configuration</h2>
+                <label>Loading Text</label>
+                <input type="text" id="cfg-txt" value="Blz">
+                <label style="display:block; margin-top:15px;">Logo Image ID</label>
+                <input type="text" id="cfg-logo" value="136775034024417">
+            </div>
+        </div>
+    </div>
+
+    <div id="prop-modal" class="modal">
+        <div class="modal-box">
+            <h3 id="prop-type-name">Edit Element</h3>
+            <label>Title</label>
+            <input type="text" id="prop-title">
+            <label style="display:block; margin-top:15px;">Description</label>
+            <input type="text" id="prop-desc">
+            <label style="display:block; margin-top:15px;">Lua Callback Code</label>
+            <textarea id="prop-code" style="height:150px;"></textarea>
+            <button class="save-btn" onclick="saveElementProps()">Apply Changes</button>
+            <button class="save-btn" style="background:#222; margin-top:5px;" onclick="closeModal('prop-modal')">Cancel</button>
+        </div>
+    </div>
+
+    <div id="icon-modal" class="modal">
+        <div class="modal-box">
+            <input type="text" id="icon-q" placeholder="Search icons..." oninput="drawIcons()">
+            <div id="icon-grid" style="display:grid; grid-template-columns: repeat(4, 1fr); gap:10px; margin-top:20px;"></div>
+        </div>
+    </div>
+
+    <script>
+        let DATA = { tabs: [] };
+        let activeTab = 0;
+        let editingEl = null; // {tabIdx, elIdx}
+        let iconTarget = null;
+        const ALL_ICONS = Object.keys(lucide.icons);
+
+        function showScreen(s) {
+            document.querySelectorAll('.screen').forEach(scr => scr.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('screen-'+s).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        function copy(t) { navigator.clipboard.writeText(t); alert("Copied!"); }
+
+        function addTab() {
+            const n = prompt("Tab Name:");
+            if(n) {
+                DATA.tabs.push({ title: n, icon: 'home', elements: [] });
+                activeTab = DATA.tabs.length - 1;
+                render();
+            }
+        }
+
+        function addEl(type) {
+            DATA.tabs[activeTab].elements.push({ type, title: type, desc: "An element", code: 'print("Hello world")' });
+            render();
+        }
+
+        function render() {
+            const tabsCont = document.getElementById('tabs-container');
+            const prevNav = document.getElementById('prev-nav');
+            const prevBody = document.getElementById('prev-body');
+            
+            tabsCont.innerHTML = ""; prevNav.innerHTML = ""; prevBody.innerHTML = "";
+
+            DATA.tabs.forEach((t, i) => {
+                const isAct = i === activeTab;
+                tabsCont.innerHTML += `
+                    <div class="tab-box" style="border-color:${isAct?'var(--accent)':'#1a1a24'}">
+                        <div style="display:flex; justify-content:space-between;">
+                            <span onclick="openIconPicker(${i})" style="cursor:pointer"><i data-lucide="${t.icon}" size="14"></i> ${t.title}</span>
+                            <button onclick="activeTab=${i};render()">Edit</button>
+                        </div>
+                        ${isAct ? `
+                            <div class="el-grid">
+                                <button class="add-el" onclick="addEl('Button')">Button</button>
+                                <button class="add-el" onclick="addEl('Toggle')">Toggle</button>
+                                <button class="add-el" onclick="addEl('Slider')">Slider</button>
+                                <button class="add-el" onclick="addEl('Input')">Input</button>
+                            </div>
+                            <div id="el-list-${i}"></div>
+                        ` : ''}
+                    </div>
+                `;
+
+                prevNav.innerHTML += `<div style="padding:8px; color:${isAct?'#fff':'#444'}"><i data-lucide="${t.icon}" size="14"></i> ${t.title}</div>`;
+                
+                if(isAct) {
+                    t.elements.forEach((el, j) => {
+                        const elList = document.getElementById('el-list-'+i);
+                        elList.innerHTML += `<div class="el-item" onclick="openInspector(${i}, ${j})">
+                            <span>${el.title}</span> <i data-lucide="edit-3" size="12"></i>
+                        </div>`;
+                        
+                        prevBody.innerHTML += `<div style="background:#111; padding:12px; border-radius:8px; margin-bottom:8px; border:1px solid #222;">
+                            <div style="font-size:12px; font-weight:800;">${el.title}</div>
+                            <div style="font-size:9px; opacity:0.4;">${el.desc}</div>
+                        </div>`;
+                    });
+                }
+            });
+            lucide.createIcons();
+        }
+
+        function openInspector(tIdx, eIdx) {
+            editingEl = { tIdx, eIdx };
+            const el = DATA.tabs[tIdx].elements[eIdx];
+            document.getElementById('prop-type-name').innerText = "Edit " + el.type;
+            document.getElementById('prop-title').value = el.title;
+            document.getElementById('prop-desc').value = el.desc;
+            document.getElementById('prop-code').value = el.code;
+            document.getElementById('prop-modal').style.display = "flex";
+        }
+
+        function saveElementProps() {
+            const el = DATA.tabs[editingEl.tIdx].elements[editingEl.eIdx];
+            el.title = document.getElementById('prop-title').value;
+            el.desc = document.getElementById('prop-desc').value;
+            el.code = document.getElementById('prop-code').value;
+            closeModal('prop-modal');
+            render();
+        }
+
+        function genLoadstring() {
+            const url = document.getElementById('gen-url').value;
+            const code = `loadstring(game:HttpGet("${url}"))()`;
+            const out = document.getElementById('gen-out');
+            out.value = code; out.style.display = "block";
+            copy(code);
+        }
+
+        function openIconPicker(i) {
+            iconTarget = i;
+            document.getElementById('icon-modal').style.display = "flex";
+            drawIcons();
+        }
+
+        function drawIcons() {
+            const q = document.getElementById('icon-q').value.toLowerCase();
+            const grid = document.getElementById('icon-grid'); grid.innerHTML = "";
+            ALL_ICONS.filter(k => k.includes(q)).slice(0, 32).forEach(k => {
+                grid.innerHTML += `<div onclick="setIcon('${k}')" style="padding:10px; border:1px solid #222; text-align:center; cursor:pointer;">
+                    <i data-lucide="${k}"></i><div style="font-size:9px;">${k}</div>
+                </div>`;
+            });
+            lucide.createIcons();
+        }
+
+        function setIcon(k) {
+            DATA.tabs[iconTarget].icon = k;
+            closeModal('icon-modal');
+            render();
+        }
+
+        function closeModal(id) { document.getElementById(id).style.display = "none"; }
+
+        function exportCode() {
+            let lua = `-- DarkzHubBuilder\nlocal word = "${document.getElementById('cfg-txt').value}"\n`;
+            lua += `local WindUI = loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"))()\n`;
+            lua += `local Window = WindUI:CreateWindow({ Title = "StrikeX Hub", Author = "Darkz", Background = "rbxassetid://116065912824768" })\n\n`;
+
+            DATA.tabs.forEach(t => {
+                lua += `local Tab = Window:Tab({ Title = "${t.title}", Icon = "${t.icon}" })\n\n`;
+                t.elements.forEach(e => {
+                    lua += `Tab:${e.type}({\n    Title = "${e.title}",\n    Desc = "${e.desc}",\n    Callback = function(v) ${e.code} end\n})\n\n`;
+                });
+            });
+
+            copy(lua);
+            alert("Full Script has been Exported & Copied! come back to make more lol");
+        }
+
+        render();
+    </script>
+</body>
+  </html>
